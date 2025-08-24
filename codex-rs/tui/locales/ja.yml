@@ -1,0 +1,49 @@
+# Japanese translations for Codex TUI
+app:
+  no_changes_detected: "変更は検出されませんでした。"
+  diff_title: "差 分"
+
+user_approval:
+  # Titles
+  allow_command_title: "コマンドを許可しますか？"
+  apply_changes_title: "変更を適用しますか？"
+
+  # Options for Exec
+  exec_yes_desc: "コマンドを承認して実行します"
+  exec_always_desc: "このセッション中、このコマンドを常に承認します"
+  exec_no_desc: "コマンドを実行しません"
+  exec_feedback_desc: "コマンドを実行せず、フィードバックを提供します"
+
+  # Options for Patch
+  patch_yes_desc: "変更を承認して適用します"
+  patch_no_desc: "変更を適用しません"
+  patch_feedback_desc: "変更を適用せず、フィードバックを提供します"
+
+  # Confirmation prompts
+  wants_to_run: "Codexが次のコマンドの実行を要求しています: "
+  grant_write_access: "これにより、このセッションの残り時間、{path}への書き込みアクセスが許可されます。"
+
+  # Result lines
+  approved_run_once: "このコマンドの実行を"
+  approved_run_always: "このセッション中、このコマンドの実行を毎回"
+  denied_run: "このコマンドの実行を"
+  canceled_run: "このコマンドの実行要求を"
+  # Common parts for result lines
+  you: "あなたが"
+  approved_suffix: "承認しました"
+  denied_suffix: "承認しませんでした"
+  canceled_suffix: "キャンセルしました"
+
+  # The text on the buttons themselves
+  # The {key} will be the underlined character, e.g., Y(es) -> はい (Y)
+  yes: "はい"
+  no: "いいえ"
+  always: "常に"
+  feedback: "フィードバック"
+
+status:
+  # Default status messages
+  waiting_for_model: "モデルの応答を待っています"
+  working: "処理中"
+  # Interrupt hint, e.g. (12s • Esc to interrupt)
+  interrupt_hint: "で中断)"

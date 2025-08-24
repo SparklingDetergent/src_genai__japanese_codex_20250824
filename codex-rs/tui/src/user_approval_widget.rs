@@ -7,7 +7,6 @@
 //! driven workflow – a fully‑fledged visual match is not required.
 
 use std::path::PathBuf;
-use std::sync::LazyLock;
 
 use codex_core::protocol::Op;
 use codex_core::protocol::ReviewDecision;
@@ -25,6 +24,7 @@ use ratatui::widgets::Paragraph;
 use ratatui::widgets::Widget;
 use ratatui::widgets::WidgetRef;
 use ratatui::widgets::Wrap;
+use rust_i18n::t;
 
 use crate::app_event::AppEvent;
 use crate::app_event_sender::AppEventSender;
@@ -49,79 +49,94 @@ pub(crate) enum ApprovalRequest {
 /// The `key` is matched case-insensitively.
 struct SelectOption {
     label: Line<'static>,
-    description: &'static str,
+    description: String,
     key: KeyCode,
     decision: ReviewDecision,
 }
 
-static COMMAND_SELECT_OPTIONS: LazyLock<Vec<SelectOption>> = LazyLock::new(|| {
+fn get_command_select_options() -> Vec<SelectOption> {
     vec![
         SelectOption {
-            label: Line::from(vec!["Y".underlined(), "es".into()]),
-            description: "Approve and run the command",
+            label: Line::from(vec![
+                "Y".underlined(),
+                t!("user_approval.yes", key = "").into(),
+            ]),
+            description: t!("user_approval.exec_yes_desc").to_string(),
             key: KeyCode::Char('y'),
             decision: ReviewDecision::Approved,
         },
         SelectOption {
-            label: Line::from(vec!["A".underlined(), "lways".into()]),
-            description: "Approve the command for the remainder of this session",
+            label: Line::from(vec![
+                "A".underlined(),
+                t!("user_approval.always", key = "").into(),
+            ]),
+            description: t!("user_approval.exec_always_desc").to_string(),
             key: KeyCode::Char('a'),
             decision: ReviewDecision::ApprovedForSession,
         },
         SelectOption {
-            label: Line::from(vec!["N".underlined(), "o".into()]),
-            description: "Do not run the command",
+            label: Line::from(vec![
+                "N".underlined(),
+                t!("user_approval.no", key = "").into(),
+            ]),
+            description: t!("user_approval.exec_no_desc").to_string(),
             key: KeyCode::Char('n'),
             decision: ReviewDecision::Denied,
         },
         SelectOption {
             label: Line::from(vec![
-                "No, ".into(),
-                "provide ".into(),
+                t!("user_approval.no", key = "").into(),
+                ", ".into(),
                 "f".underlined(),
-                "eedback".into(),
+                t!("user_approval.feedback", key = "").into(),
             ]),
-            description: "Do not run the command; provide feedback",
+            description: t!("user_approval.exec_feedback_desc").to_string(),
             key: KeyCode::Char('f'),
             decision: ReviewDecision::Abort,
         },
     ]
-});
+}
 
-static PATCH_SELECT_OPTIONS: LazyLock<Vec<SelectOption>> = LazyLock::new(|| {
+fn get_patch_select_options() -> Vec<SelectOption> {
     vec![
         SelectOption {
-            label: Line::from(vec!["Y".underlined(), "es".into()]),
-            description: "Approve and apply the changes",
+            label: Line::from(vec![
+                "Y".underlined(),
+                t!("user_approval.yes", key = "").into(),
+            ]),
+            description: t!("user_approval.patch_yes_desc").to_string(),
             key: KeyCode::Char('y'),
             decision: ReviewDecision::Approved,
         },
         SelectOption {
-            label: Line::from(vec!["N".underlined(), "o".into()]),
-            description: "Do not apply the changes",
+            label: Line::from(vec![
+                "N".underlined(),
+                t!("user_approval.no", key = "").into(),
+            ]),
+            description: t!("user_approval.patch_no_desc").to_string(),
             key: KeyCode::Char('n'),
             decision: ReviewDecision::Denied,
         },
         SelectOption {
             label: Line::from(vec![
-                "No, ".into(),
-                "provide ".into(),
+                t!("user_approval.no", key = "").into(),
+                ", ".into(),
                 "f".underlined(),
-                "eedback".into(),
+                t!("user_approval.feedback", key = "").into(),
             ]),
-            description: "Do not apply the changes; provide feedback",
+            description: t!("user_approval.patch_feedback_desc").to_string(),
             key: KeyCode::Char('f'),
             decision: ReviewDecision::Abort,
         },
     ]
-});
+}
 
 /// A modal prompting the user to approve or deny the pending request.
 pub(crate) struct UserApprovalWidget {
     approval_request: ApprovalRequest,
     app_event_tx: AppEventSender,
     confirmation_prompt: Paragraph<'static>,
-    select_options: &'static Vec<SelectOption>,
+    select_options: Vec<SelectOption>,
 
     /// Currently selected index in *select* mode.
     selected_option: usize,
@@ -167,7 +182,10 @@ impl UserApprovalWidget {
             } => {
                 let cmd = strip_bash_lc_and_escape(command);
                 let mut contents: Vec<Line> = to_command_display(
-                    vec!["? ".fg(Color::Cyan), "Codex wants to run ".bold()],
+                    vec![
+                        "? ".fg(Color::Cyan),
+                        t!("user_approval.wants_to_run").bold(),
+                    ],
                     cmd,
                     vec![],
                 );
@@ -190,10 +208,9 @@ impl UserApprovalWidget {
                 }
 
                 if let Some(root) = grant_root {
-                    contents.push(Line::from(format!(
-                        "This will grant write access to {} for the remainder of this session.",
-                        root.display()
-                    )));
+                    contents.push(Line::from(
+                        t!("user_approval.grant_write_access", path = root.display()).to_string(),
+                    ));
                     contents.push(Line::from(""));
                 }
 
@@ -203,8 +220,8 @@ impl UserApprovalWidget {
 
         Self {
             select_options: match &approval_request {
-                ApprovalRequest::Exec { .. } => &COMMAND_SELECT_OPTIONS,
-                ApprovalRequest::ApplyPatch { .. } => &PATCH_SELECT_OPTIONS,
+                ApprovalRequest::Exec { .. } => get_command_select_options(),
+                ApprovalRequest::ApplyPatch { .. } => get_patch_select_options(),
             },
             approval_request,
             app_event_tx,
@@ -293,33 +310,33 @@ impl UserApprovalWidget {
                         lines.extend(to_command_display(
                             vec![
                                 "✔ ".fg(Color::Green),
-                                "You ".into(),
-                                "approved".bold(),
-                                " codex to run ".into(),
+                                t!("user_approval.you").into(),
+                                t!("user_approval.approved_run_once").bold(),
+                                t!("user_approval.approved_suffix").bold(),
                             ],
                             cmd,
-                            vec![" this time".bold()],
+                            vec![],
                         ));
                     }
                     ReviewDecision::ApprovedForSession => {
                         lines.extend(to_command_display(
                             vec![
                                 "✔ ".fg(Color::Green),
-                                "You ".into(),
-                                "approved".bold(),
-                                " codex to run ".into(),
+                                t!("user_approval.you").into(),
+                                t!("user_approval.approved_run_always").bold(),
+                                t!("user_approval.approved_suffix").bold(),
                             ],
                             cmd,
-                            vec![" every time this session".bold()],
+                            vec![],
                         ));
                     }
                     ReviewDecision::Denied => {
                         lines.extend(to_command_display(
                             vec![
                                 "✗ ".fg(Color::Red),
-                                "You ".into(),
-                                "did not approve".bold(),
-                                " codex to run ".into(),
+                                t!("user_approval.you").into(),
+                                t!("user_approval.denied_run").bold(),
+                                t!("user_approval.denied_suffix").bold(),
                             ],
                             cmd,
                             vec![],
@@ -329,9 +346,9 @@ impl UserApprovalWidget {
                         lines.extend(to_command_display(
                             vec![
                                 "✗ ".fg(Color::Red),
-                                "You ".into(),
-                                "canceled".bold(),
-                                " the request to run ".into(),
+                                t!("user_approval.you").into(),
+                                t!("user_approval.canceled_run").bold(),
+                                t!("user_approval.canceled_suffix").bold(),
                             ],
                             cmd,
                             vec![],
@@ -406,8 +423,8 @@ impl WidgetRef for &UserApprovalWidget {
         ])
         .areas(response_chunk.inner(Margin::new(1, 0)));
         let title = match &self.approval_request {
-            ApprovalRequest::Exec { .. } => "Allow command?",
-            ApprovalRequest::ApplyPatch { .. } => "Apply changes?",
+            ApprovalRequest::Exec { .. } => t!("user_approval.allow_command_title"),
+            ApprovalRequest::ApplyPatch { .. } => t!("user_approval.apply_changes_title"),
         };
         Line::from(title).render(title_area, buf);
 
@@ -424,7 +441,7 @@ impl WidgetRef for &UserApprovalWidget {
             line.render(*area, buf);
         }
 
-        Line::from(self.select_options[self.selected_option].description)
+        Line::from(self.select_options[self.selected_option].description.clone())
             .style(Style::new().italic().add_modifier(Modifier::DIM))
             .render(description_area.inner(Margin::new(1, 0)), buf);
 

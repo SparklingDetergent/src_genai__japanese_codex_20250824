@@ -525,7 +525,7 @@ mod tests {
             row1.push(buf[(x, 1)].symbol().chars().next().unwrap_or(' '));
         }
         assert!(
-            row1.contains("Working"),
+            row1.contains(&rust_i18n::t!("status.working")),
             "expected Working header after denial on row 1: {row1:?}"
         );
 
@@ -557,7 +557,7 @@ mod tests {
             row0.push(buf[(x, 1)].symbol().chars().next().unwrap_or(' '));
         }
         assert!(
-            row0.contains("Working"),
+            row0.contains(&rust_i18n::t!("status.working")),
             "expected Working header: {row0:?}"
         );
     }
@@ -594,7 +594,7 @@ mod tests {
         }
         assert_eq!(buf[(0, 1)].symbol().chars().next().unwrap_or(' '), '▌');
         assert!(
-            top.contains("Working"),
+            top.contains(&rust_i18n::t!("status.working")),
             "expected Working header on top row: {top:?}"
         );
 
@@ -641,7 +641,7 @@ mod tests {
         }
         assert!(row0.trim().is_empty(), "expected spacer on row 0: {row0:?}");
         assert!(
-            row1.contains("Working"),
+            row1.contains(&rust_i18n::t!("status.working")),
             "expected Working on row 1: {row1:?}"
         );
 
@@ -654,7 +654,7 @@ mod tests {
             only.push(buf1[(x, 0)].symbol().chars().next().unwrap_or(' '));
         }
         assert!(
-            only.contains("Working"),
+            only.contains(&rust_i18n::t!("status.working")),
             "expected Working header with no padding: {only:?}"
         );
     }

@@ -843,7 +843,7 @@ fn apply_patch_untrusted_shows_approval_modal() {
         for x in 0..area.width {
             row.push(buf[(x, y)].symbol().chars().next().unwrap_or(' '));
         }
-        if row.contains("Apply changes?") {
+        if row.contains(&rust_i18n::t!("user_approval.apply_changes_title")) {
             contains_title = true;
             break;
         }

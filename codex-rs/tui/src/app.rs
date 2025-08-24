@@ -18,6 +18,7 @@ use crossterm::event::KeyEventKind;
 use crossterm::terminal::supports_keyboard_enhancement;
 use ratatui::style::Stylize;
 use ratatui::text::Line;
+use rust_i18n::t;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::AtomicBool;
@@ -236,13 +237,13 @@ impl App {
                 // Enter alternate screen using TUI helper and build pager lines
                 let _ = tui.enter_alt_screen();
                 let pager_lines: Vec<ratatui::text::Line<'static>> = if text.trim().is_empty() {
-                    vec!["No changes detected.".italic().into()]
+                    vec![t!("app.no_changes_detected").italic().into()]
                 } else {
                     text.lines().map(ansi_escape_line).collect()
                 };
                 self.transcript_overlay = Some(TranscriptApp::with_title(
                     pager_lines,
-                    "D I F F".to_string(),
+                    t!("app.diff_title").to_string(),
                 ));
                 tui.frame_requester().schedule_frame();
             }

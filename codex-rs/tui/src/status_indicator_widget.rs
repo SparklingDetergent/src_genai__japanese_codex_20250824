@@ -20,6 +20,7 @@ use crate::app_event::AppEvent;
 use crate::app_event_sender::AppEventSender;
 use crate::shimmer::shimmer_spans;
 use crate::tui::FrameRequester;
+use rust_i18n::t;
 
 // We render the live text using markdown so it visually matches the history
 // cells. Before rendering we strip any ANSI escape sequences to avoid writing
@@ -48,8 +49,8 @@ pub(crate) struct StatusIndicatorWidget {
 impl StatusIndicatorWidget {
     pub(crate) fn new(app_event_tx: AppEventSender, frame_requester: FrameRequester) -> Self {
         Self {
-            text: String::from("waiting for model"),
-            header: String::from("Working"),
+            text: t!("status.waiting_for_model").to_string(),
+            header: t!("status.working").to_string(),
             last_target_len: 0,
             base_frame: 0,
             reveal_len_at_base: 0,
@@ -194,7 +195,7 @@ impl WidgetRef for StatusIndicatorWidget {
             Style::default().add_modifier(Modifier::DIM | Modifier::BOLD),
         ));
         spans.push(Span::styled(
-            " to interrupt)",
+            t!("status.interrupt_hint"),
             Style::default().add_modifier(Modifier::DIM),
         ));
         // Add a space and then the log text (not animated by the gradient)
@@ -273,7 +274,11 @@ mod tests {
         for x in 0..area.width {
             row.push(buf[(x, 0)].symbol().chars().next().unwrap_or(' '));
         }
-        assert!(row.contains("Working"), "expected Working header: {row:?}");
+        let expected_header = t!("status.working");
+        assert!(
+            row.contains(&expected_header),
+            "expected Working header: {row:?}"
+        );
     }
 
     #[test]
@@ -289,6 +294,10 @@ mod tests {
         w.render_ref(area, &mut buf);
 
         let ch = buf[(2, 0)].symbol().chars().next().unwrap_or(' ');
-        assert_eq!(ch, 'W', "expected Working header at col 2: {ch:?}");
+        let expected_char = t!("status.working").chars().next().unwrap_or_default();
+        assert_eq!(
+            ch, expected_char,
+            "expected Working header at col 2: {ch:?}"
+        );
     }
 }

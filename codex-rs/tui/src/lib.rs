@@ -24,6 +24,8 @@ use tracing_appender::non_blocking;
 use tracing_subscriber::EnvFilter;
 use tracing_subscriber::prelude::*;
 
+rust_i18n::i18n!("locales", fallback = "en");
+
 mod app;
 mod app_backtrack;
 mod app_event;
@@ -80,6 +82,10 @@ pub async fn run_main(
     cli: Cli,
     codex_linux_sandbox_exe: Option<PathBuf>,
 ) -> std::io::Result<codex_core::protocol::TokenUsage> {
+    // Set the locale to Japanese for this localization task.
+    // In a real-world scenario, this would be determined from user settings or system locale.
+    rust_i18n::set_locale("ja");
+
     let (sandbox_mode, approval_policy) = if cli.full_auto {
         (
             Some(SandboxMode::WorkspaceWrite),
